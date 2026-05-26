@@ -1,0 +1,78 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Helper functions for common validation checks
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isEmployer() {
+      return isSignedIn() && 
+             exists(/databases/$(database)/documents/users/$(request.auth.uid)) && 
+             get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == "employer";
+    }
+
+    // Default deny catch-all safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // User Profiles
+    match /users/{userId} {
+      // Anyone logged in can read a profile (allows employers to search candidates and vice versa)
+      allow read: if isSignedIn();
+      // Only the owner can write/update their profile
+      allow write: if isOwner(userId);
+    }
+
+    // Job Applications
+    match /applications/{applicationId} {
+      // Single get: applicant or employer
+      allow get: if isSignedIn() && (
+        resource.data.userId == request.auth.uid ||
+        resource.data.employerId == request.auth.uid
+      );
+
+      // List query: allows filtering query constraints cleanly
+      allow list: if isSignedIn() && (
+        resource.data.userId == request.auth.uid ||
+        resource.data.employerId == request.auth.uid
+      );
+      
+      // Allow creation if candidate stores their own userId
+      allow create: if isSignedIn() && request.resource.data.userId == request.auth.uid;
+
+      // Allow candidate to update/delete their own application, or employer to update application status helper
+      allow update: if isSignedIn() && (
+        resource.data.userId == request.auth.uid ||
+        resource.data.employerId == request.auth.uid
+      );
+
+      allow delete: if isSignedIn() && resource.data.userId == request.auth.uid;
+    }
+
+    // Jobs Collection
+    match /jobs/{jobId} {
+      // Anyone (including public visitors) can read jobs list and details
+      allow read: if true;
+
+      // Anyone logged in can create jobs under their own employerId
+      allow create: if isSignedIn() && request.resource.data.employerId == request.auth.uid;
+
+      // Only the employer who created the job can update or delete it
+      allow update, delete: if isSignedIn() && resource.data.employerId == request.auth.uid;
+    }
+
+    // Disability Verifications
+    match /verifications/{verificationId} {
+      allow read: if isSignedIn() && (resource.data.userId == request.auth.uid || isEmployer());
+      allow create: if isSignedIn() && request.resource.data.userId == request.auth.uid;
+      allow update, delete: if isSignedIn() && (resource.data.userId == request.auth.uid);
+    }
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "name": "Next Hire",
+  "description": "Next Hire is a premium job portal for Indian tech talent, featuring a modern sage green aesthetic, advanced filtering, and seamless job discovery.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

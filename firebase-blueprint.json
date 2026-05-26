@@ -1,0 +1,107 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "User profile data",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "description": "The unique ID of the user" },
+        "email": { "type": "string", "description": "The email address of the user" },
+        "fullName": { "type": "string", "description": "The full name of the user" },
+        "role": { "type": "string", "enum": ["candidate", "employer"], "description": "User role" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "When the account was created" },
+        "disabilityType": { "type": "string", "description": "Verified type of disability" },
+        "disabilityPercentage": { "type": "number", "description": "Verified disability percentage" },
+        "certificateURL": { "type": "string", "description": "URL of uploaded certificate document" },
+        "verificationStatus": { "type": "string", "enum": ["Pending Verification", "Verified", "Rejected"], "description": "Disability verification status" },
+        "verificationSubmittedAt": { "type": "string", "format": "date-time", "description": "Timestamp of verification submission" }
+      },
+      "required": ["uid", "email", "fullName", "role", "createdAt"]
+    },
+    "Verification": {
+      "title": "Verification",
+      "description": "Disability verification request for specially-abled candidates",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "The ID of the user submitting the verification" },
+        "disabilityType": { "type": "string", "description": "Type of disability (e.g. Locomotor, Visually Challenged, etc.)" },
+        "disabilityPercentage": { "type": "number", "description": "Disability percentage" },
+        "certificateURL": { "type": "string", "description": "URL of the uploaded disability certificate" },
+        "verificationStatus": { "type": "string", "enum": ["Pending Verification", "Verified", "Rejected"], "description": "Current status of the verification" },
+        "submittedAt": { "type": "string", "format": "date-time", "description": "When the verification was submitted" }
+      },
+      "required": ["userId", "disabilityType", "disabilityPercentage", "certificateURL", "verificationStatus", "submittedAt"]
+    },
+    "Application": {
+      "title": "Application",
+      "description": "A job application",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "ID of the user" },
+        "userName": { "type": "string", "description": "Name of the user" },
+        "userEmail": { "type": "string", "description": "Email of the user" },
+        "jobId": { "type": "string", "description": "ID of the job" },
+        "jobTitle": { "type": "string", "description": "Title of the job" },
+        "companyName": { "type": "string", "description": "Name of the company" },
+        "status": { "type": "string", "enum": ["pending", "reviewed", "accepted", "rejected"] },
+        "appliedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "jobId", "status", "appliedAt"]
+    },
+    "Bookmark": {
+      "title": "Bookmark",
+      "description": "A bookmarked job by candidate",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "The unique ID of the bookmarker" },
+        "jobId": { "type": "string", "description": "The ID of the bookmarked job" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Timestamp of bookmarking" }
+      },
+      "required": ["userId", "jobId", "createdAt"]
+    },
+    "Job": {
+      "title": "Job",
+      "description": "A job opportunity",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "location": { "type": "string" },
+        "type": { "type": "string" },
+        "experience": { "type": "string" },
+        "salary": { "type": "string" },
+        "category": { "type": "string" },
+        "description": { "type": "string" },
+        "skills": { "type": "array" },
+        "company": { "type": "string" },
+        "logo": { "type": "string" },
+        "employerId": { "type": "string" },
+        "postedAt": { "type": "string" },
+        "isHot": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "location", "employerId", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": "User",
+      "description": "User profiles"
+    },
+    "/applications/{applicationId}": {
+      "schema": "Application",
+      "description": "Job applications"
+    },
+    "/verifications/{verificationId}": {
+      "schema": "Verification",
+      "description": "Candidate disability verification logs"
+    },
+    "/bookmarks/{bookmarkId}": {
+      "schema": "Bookmark",
+      "description": "Candidate bookmarked jobs"
+    },
+    "/jobs/{jobId}": {
+      "schema": "Job",
+      "description": "Published job postings"
+    }
+  }
+}
